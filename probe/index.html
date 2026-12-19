@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jetstream overlay probe</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #04080F; color: #E6F1FA;
+    font: 20px/1.4 ui-monospace, Menlo, monospace; }
+  main { padding: 24px; }
+  h1 { margin: 0 0 16px; font-size: 22px; color: #39D0FF; }
+  .k { color: #8FA6BA; }
+  .v { color: #FFB547; }
+  #data { word-break: break-all; color: #6EE7A8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>JETSTREAM overlay probe</h1>
+  <div><span class="k">page loaded at </span><span class="v" id="loaded"></span></div>
+  <div><span class="k">data changes since load </span><span class="v" id="count">0</span></div>
+  <div><span class="k">last data change at </span><span class="v" id="changed">-</span></div>
+  <div><span class="k">data </span><span id="data"></span></div>
+</main>
+<script>
+  // Probe for two questions: does a second show_panel with a new #fragment
+  // reload the iframe (load time changes) or update it in place (count rises)?
+  const t = () => new Date().toISOString().slice(11, 19) + 'Z';
+  let count = 0;
+  const show = () => {
+    // textContent only: the fragment is untrusted input.
+    document.getElementById('data').textContent = decodeURIComponent(location.hash.slice(1)).slice(0, 200) || '(none)';
+  };
+  document.getElementById('loaded').textContent = t();
+  show();
+  window.addEventListener('hashchange', () => {
+    count += 1;
+    document.getElementById('count').textContent = String(count);
+    document.getElementById('changed').textContent = t();
+    show();
+  });
+</script>
+</body>
+</html>
